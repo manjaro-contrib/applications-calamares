@@ -85,6 +85,19 @@ class ConfigController:
     def mkdir(self, dir):
         subprocess.call(["mkdir", "-p", join(self.root, dir)])
 
+    def run_pacman_mirrors(self):
+        from pacman_mirrors.functions.pools import get_mirror_country_from_zone
+        tz = os.readlink("/etc/localtime").split("/")
+        timezone = "{}/{}".format(tz[-2], tz[-1])
+        country = get_mirror_country_from_zone(timezone)
+        if country:
+            cmd = ["pacman-mirrors", "-c", country]
+            libcalamares.utils.warning("Running '{}'".format(cmd))
+            target_env_call(cmd)
+        else:
+            libcalamares.utils.warning("timezone {0} and {1} not found in pacman-mirrors. Using default.".format(timezone, country))
+            target_env_call(["pacman-mirrors", "-c", "Global"])
+
     def run(self):
         self.init_keyring()
         self.populate_keyring()
@@ -92,7 +105,7 @@ class ConfigController:
         # Generate mirror list
         if exists(join(self.root, "usr/bin/pacman-mirrors")):
             if libcalamares.globalstorage.value("hasInternet"):
-                target_env_call(["pacman-mirrors", "-f3"])
+                self.run_pacman_mirrors()
         else:
             self.copy_file('etc/pacman.d/mirrorlist')
 
