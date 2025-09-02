@@ -86,6 +86,13 @@ class ConfigController:
         subprocess.call(["mkdir", "-p", join(self.root, dir)])
 
     def run_pacman_mirrors(self):
+        pm_version = target_env_process_output(["pacman-mirrors", "--version"])
+        from decimal import Decimal
+        if pm_version <= Decimal(5):
+            libcalamares.utils.warning("pacman-mirrors v5.0. Using Global mirrors.")
+            target_env_call(["pacman-mirrors", "-c", "Global"])
+            return
+        
         from pacman_mirrors.functions.pools import get_mirror_country_from_zone
         tz = os.readlink("/etc/localtime").split("/")
         timezone = "{}/{}".format(tz[-2], tz[-1])
