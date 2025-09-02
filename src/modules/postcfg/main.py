@@ -86,9 +86,14 @@ class ConfigController:
         subprocess.call(["mkdir", "-p", join(self.root, dir)])
 
     def run_pacman_mirrors(self):
-        pm_version = target_env_process_output(["pacman-mirrors", "--version"])
+        pm_version = 0
+        pm_output = []
+        target_env_process_output(["pacman-mirrors", "--version"], pm_output)
+        pm_version = pm_output[0].replace("\n", "")
+        libcalamares.utils.warning("pacman-mirrors --version returned '{}'".format(pm_output[0]))
+        libcalamares.utils.warning("version is '{}'".format(pm_version))
         from decimal import Decimal
-        if pm_version <= Decimal(5):
+        if Decimal(pm_version) <= 5:
             libcalamares.utils.warning("pacman-mirrors v5.0. Using Global mirrors.")
             target_env_call(["pacman-mirrors", "-c", "Global"])
             return
