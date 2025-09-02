@@ -25,7 +25,7 @@ import os
 
 from shutil import copy2, copytree
 from os.path import join, exists
-from libcalamares.utils import target_env_call
+from libcalamares.utils import target_env_call, target_env_process_output
 
 
 class ConfigController:
